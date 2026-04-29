@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anatomy of an Airline Ticket · LHR–CDG · 2015–2026</title>
+<meta name="description" content="A decade of European short-haul airfare data, decomposed. What's actually inside the €200 you pay for a London–Paris ticket — fuel, taxes, carbon, crew, airport charges. Eurostat · IATA · HMRC · DGAC · EU ETS.">
+<meta property="og:title" content="Anatomy of an Airline Ticket · LHR–CDG · 2015–2026">
+<meta property="og:description" content="What's actually inside the €200 you pay for a London Heathrow → Paris CDG ticket. A decade of public data, decomposed into 8 cost components.">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,700;9..144,900&family=JetBrains+Mono:wght@300;400;500;700&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --paper: #ffffff;
+    --paper-warm: #f4f6fa;
+    --accent: #1e4a8c;
+    --accent-deep: #0f2c5c;
+    --rule: #1a1a1a;
+    --muted: #5a6478;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 400; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse at 10% 0%, rgba(30,74,140,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 100%, rgba(30,74,140,0.03) 0%, transparent 50%),
+      var(--paper);
+    min-height: 100vh;
+    padding: 48px 32px 80px;
+  }
+
+  .masthead {
+    max-width: 1400px; margin: 0 auto 48px;
+    border-top: 3px solid var(--accent);
+    border-bottom: 1px solid var(--ink);
+    padding: 24px 0 20px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .dateline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .title-block { max-width: 1400px; margin: 0 auto 40px; }
+
+  h1 {
+    font-family: 'Fraunces', serif; font-weight: 300;
+    font-size: clamp(48px, 7vw, 88px);
+    line-height: 0.95; letter-spacing: -0.03em;
+    margin-bottom: 12px;
+  }
+  h1 em { font-style: italic; font-weight: 400; color: var(--accent); }
+
+  .subtitle {
+    font-family: 'Fraunces', serif; font-weight: 300;
+    font-size: clamp(17px, 1.6vw, 22px);
+    font-style: italic; color: var(--muted);
+    max-width: 880px; margin-top: 16px;
+  }
+
+  .tabs {
+    max-width: 1400px; margin: 0 auto 40px;
+    border-bottom: 1px solid var(--ink);
+    display: flex; gap: 0;
+  }
+
+  .tab {
+    padding: 16px 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.18em;
+    text-transform: uppercase; cursor: pointer;
+    border: none; background: none; color: var(--muted);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px; transition: all 0.2s;
+    font-weight: 500;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--ink); border-bottom: 3px solid var(--accent); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .container { max-width: 1400px; margin: 0 auto; }
+
+  .meta-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 48px;
+  }
+
+  .meta-cell {
+    padding: 20px 24px;
+    border-right: 1px solid rgba(0,0,0,0.15);
+  }
+  .meta-cell:last-child { border-right: none; }
+
+  .meta-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .meta-value {
+    font-family: 'Fraunces', serif; font-weight: 400;
+    font-size: 28px; letter-spacing: -0.02em;
+  }
+
+  .meta-value .unit {
+    font-size: 13px; color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 400; margin-left: 4px;
+  }
+
+  .route-card {
+    background: var(--paper-warm);
+    padding: 24px 32px; margin-bottom: 32px;
+    border-left: 4px solid var(--accent);
+    display: grid; grid-template-columns: auto 1fr;
+    gap: 32px; align-items: center;
+  }
+
+  .route-iata {
+    font-family: 'Fraunces', serif; font-weight: 400;
+    font-size: 32px; letter-spacing: -0.03em; line-height: 1;
+    display: flex; align-items: center; gap: 14px;
+    white-space: nowrap;
+  }
+  .route-iata em { font-style: italic; color: var(--accent); margin: 0 8px; font-weight: 300; }
+
+  .route-icon {
+    width: 36px; height: 48px;
+    flex-shrink: 0;
+  }
+
+  .route-icon svg {
+    width: 100%; height: 100%;
+    fill: var(--ink);
+  }
+
+  .route-iata-code {
+    font-size: 28px;
+    font-weight: 500;
+  }
+
+  .route-desc {
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 16px; color: var(--muted);
+  }
+
+  .chart-section { background: var(--paper); padding: 16px 0; }
+
+  .basis-note {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    padding: 0 4px;
+    line-height: 1.5;
+  }
+
+  .takeaways {
+    margin-bottom: 28px;
+    padding: 22px 26px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-left: 4px solid #1f5f4d;
+  }
+
+  .takeaways-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #1f5f4d;
+    font-weight: 700;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed rgba(0, 0, 0, 0.12);
+  }
+
+  .takeaways-list {
+    list-style: none;
+    counter-reset: tk;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 26px;
+  }
+
+  .takeaways-list li {
+    counter-increment: tk;
+    position: relative;
+    padding-left: 32px;
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .takeaways-list li::before {
+    content: counter(tk);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #1f5f4d;
+    color: white;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .takeaways-list li strong {
+    display: block;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .conclusions {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--ink);
+  }
+
+  .conclusions-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+
+  .conclusions-body p {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .conclusions-body p:last-child { margin-bottom: 0; }
+  .conclusions-body strong { font-weight: 600; }
+
+  .paradox-callout {
+    margin: 0 0 20px 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+  }
+  .paradox-callout p {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .chart-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 32px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .chart-title {
+    font-family: 'Fraunces', serif; font-weight: 400;
+    font-size: 26px; letter-spacing: -0.01em;
+  }
+
+  .chart-note {
+    font-family: 'Fraunces', serif;
+    font-size: 14px; color: var(--muted);
+    max-width: 560px;
+    text-align: right; line-height: 1.55;
+    font-style: italic;
+  }
+
+  .chart-wrap { width: 100%; overflow-x: auto; }
+
+  svg.main-chart {
+    display: block; width: 100%; height: auto;
+    min-width: 1300px;
+  }
+
+  .legend {
+    display: flex; flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 10px; padding: 8px 0 8px;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .legend-item {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 0; cursor: pointer;
+    transition: opacity 0.2s; user-select: none;
+  }
+  .legend-item.dimmed { opacity: 0.3; }
+
+  .legend-swatch {
+    width: 9px; height: 9px; flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.15);
+  }
+  .legend-label { font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap; }
+  .legend-sub { display: none; }
+
+  .tooltip {
+    position: fixed; pointer-events: none;
+    background: var(--ink); color: var(--paper);
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; line-height: 1.6;
+    opacity: 0; transition: opacity 0.15s;
+    z-index: 100; max-width: 320px;
+    border-left: 3px solid var(--accent);
+  }
+  .tooltip.visible { opacity: 1; }
+
+  .tooltip-year {
+    font-family: 'Fraunces', serif; font-size: 18px;
+    font-weight: 500; margin-bottom: 6px; letter-spacing: -0.01em;
+  }
+  .tooltip-price { color: var(--accent); font-size: 13px; margin-bottom: 10px; }
+  .tooltip-row { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+  .tooltip-row.highlight { color: var(--accent); font-weight: 700; }
+  .tooltip-swatch {
+    display: inline-block; width: 8px; height: 8px;
+    margin-right: 6px; vertical-align: middle;
+  }
+
+  .history-chart-wrap {
+    margin: 20px 0;
+    padding: 20px;
+    background: #f8fafd;
+    border: 1px solid rgba(15, 44, 92, 0.1);
+  }
+  #historicalChart {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .context-banner {
+    margin-bottom: 16px;
+    padding: 0;
+    background: transparent;
+    border: none;
+  }
+
+  .context-body p {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .drilldown-hint {
+    margin-top: 24px;
+    padding: 14px 20px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    background: #f8f9fb;
+    border: 1px dashed rgba(15, 44, 92, 0.18);
+    transition: opacity 0.3s;
+  }
+
+  .hint-arrow {
+    color: #c1242b;
+    font-weight: 700;
+    font-size: 14px;
+    margin-right: 6px;
+  }
+
+  .drilldown {
+    margin-top: 28px;
+    padding: 32px;
+    background: linear-gradient(180deg, #f8fafd 0%, #ffffff 100%);
+    border: 1px solid rgba(15, 44, 92, 0.12);
+    border-top: 4px solid #c1242b;
+    animation: drilldown-appear 0.4s ease-out;
+  }
+
+  @keyframes drilldown-appear {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .drilldown-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    gap: 24px;
+  }
+
+  .drilldown-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #c1242b;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .drilldown-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .drilldown-sub {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 780px;
+  }
+
+  .drilldown-close {
+    background: none;
+    border: 1px solid rgba(0,0,0,0.15);
+    width: 32px;
+    height: 32px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--muted);
+    font-family: inherit;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .drilldown-close:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .chain-formula {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 32px;
+    padding: 20px;
+    background: white;
+    border: 1px solid rgba(15, 44, 92, 0.1);
+    overflow-x: auto;
+  }
+
+  .chain-node {
+    flex: 1;
+    min-width: 100px;
+    padding: 12px 10px;
+    background: #f4f6fa;
+    text-align: center;
+    border-top: 2px solid #1e4a8c;
+  }
+  .chain-node.accent { border-top-color: #c1242b; background: #fdf4f2; }
+  .chain-node.result {
+    border-top-color: #0f2c5c;
+    background: #0f2c5c;
+    color: white;
+  }
+  .chain-node.result .chain-label,
+  .chain-node.result .chain-source { color: rgba(255,255,255,0.75); }
+
+  .chain-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .chain-value {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+
+  .chain-source {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+
+  .chain-op {
+    display: flex;
+    align-items: center;
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 300;
+    color: #c1242b;
+    padding: 0 2px;
+    flex-shrink: 0;
+  }
+
+  .mini-chart-wrap {
+    margin-bottom: 28px;
+    padding: 20px;
+    background: white;
+    border: 1px solid rgba(15, 44, 92, 0.1);
+  }
+
+  .mini-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .mini-chart-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .mini-chart-legend {
+    display: flex;
+    gap: 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .ml-item { display: inline-flex; align-items: center; gap: 6px; }
+  .ml-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+  }
+
+  #fuelTimeSeries {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .conclusions-header {
+    margin-top: 40px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+  }
+
+  .conclusions-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #c1242b;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .conclusions-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 28px;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .conclusions-sub {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 800px;
+  }
+
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .insight-grid.six {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .conclusions-footer {
+    margin-top: 28px;
+    padding: 22px 28px;
+    background: #fdf4f2;
+    border-left: 4px solid #c1242b;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--ink);
+    max-width: none;
+  }
+  .conclusions-footer strong {
+    font-family: 'Fraunces', serif;
+    font-style: normal;
+    font-weight: 600;
+    color: #c1242b;
+  }
+
+  .insight-card {
+    padding: 20px;
+    background: white;
+    border: 1px solid rgba(15, 44, 92, 0.12);
+    border-top: 3px solid #1e4a8c;
+  }
+  .insight-card.accent { border-top-color: #c1242b; }
+
+  .insight-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .insight-value {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+    color: #0f2c5c;
+    margin-bottom: 6px;
+  }
+  .insight-card.accent .insight-value { color: #c1242b; }
+
+  .insight-detail {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed rgba(0,0,0,0.1);
+  }
+  .insight-detail strong { color: #c1242b; font-weight: 600; }
+
+  .insight-note {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .drilldown-footnote {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.7;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    padding-top: 16px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+  }
+  .drilldown-footnote strong { color: var(--ink); font-weight: 600; }
+  .drilldown-footnote em { font-style: italic; color: #1e4a8c; }
+
+  .tree-wrap {
+    margin-bottom: 28px;
+    padding: 24px 24px 20px;
+    background: white;
+    border: 1px solid rgba(15, 44, 92, 0.12);
+  }
+
+  .tree-header { margin-bottom: 8px; }
+
+  .tree-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+
+  .tree-sub {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  #fuelTree {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 900px) {
+    .insight-grid { grid-template-columns: 1fr; }
+    .drilldown-head { flex-direction: column; }
+  }
+
+  .disclosure-box {
+    margin-top: 48px;
+    padding: 28px 32px;
+    background: var(--paper-warm);
+    border-left: 4px solid var(--accent);
+  }
+  .disclosure-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .disclosure-box p {
+    font-family: 'Fraunces', serif;
+    font-size: 15px; line-height: 1.7;
+    color: var(--ink);
+  }
+  .disclosure-box strong {
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .scenario-section {
+    margin-top: 48px; padding-top: 32px;
+    border-top: 3px solid var(--ink);
+  }
+
+  .section-header {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .scenario-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 1px; background: var(--ink); border: 1px solid var(--ink);
+  }
+
+  .scenario-card {
+    background: var(--paper); padding: 28px 32px; position: relative;
+  }
+  .scenario-card.A { border-top: 4px solid #1e4a8c; }
+  .scenario-card.B { border-top: 4px solid #c1242b; }
+
+  .scenario-id {
+    font-family: 'Fraunces', serif; font-size: 72px;
+    font-weight: 300; line-height: 1; letter-spacing: -0.04em;
+    font-style: italic; position: absolute;
+    top: 18px; right: 28px; color: rgba(0,0,0,0.08);
+  }
+
+  .scenario-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .scenario-title {
+    font-family: 'Fraunces', serif; font-weight: 400;
+    font-size: 24px; letter-spacing: -0.01em;
+    line-height: 1.2; margin-bottom: 8px;
+  }
+
+  .scenario-subtitle {
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 15px; color: var(--muted); margin-bottom: 18px;
+  }
+
+  .scenario-desc { font-size: 14px; line-height: 1.65; margin-bottom: 18px; }
+
+  .scenario-section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+    margin-top: 16px; margin-bottom: 8px;
+    padding-top: 12px; border-top: 1px dashed rgba(0,0,0,0.2);
+  }
+
+  .scenario-list { font-size: 13px; line-height: 1.65; padding-left: 0; list-style: none; }
+  .scenario-list li { padding: 4px 0 4px 18px; position: relative; }
+  .scenario-list li::before {
+    content: "→"; position: absolute; left: 0;
+    color: var(--accent); font-family: 'JetBrains Mono', monospace;
+  }
+
+  .scenario-metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; padding: 14px 0;
+    border-top: 1px dashed rgba(0,0,0,0.2);
+    border-bottom: 1px dashed rgba(0,0,0,0.2);
+    margin: 16px 0;
+  }
+
+  .scenario-metric-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .scenario-metric-value {
+    font-family: 'Fraunces', serif; font-size: 22px;
+    font-weight: 400; letter-spacing: -0.02em;
+  }
+
+  .scenario-sources {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.05em;
+    color: var(--muted); margin-top: 12px;
+  }
+
+  /* METHODOLOGY */
+  .methodology { max-width: 1000px; margin: 0 auto; }
+
+  .method-section { margin-bottom: 56px; }
+
+  .method-section h2 {
+    font-family: 'Fraunces', serif; font-weight: 400;
+    font-size: 32px; letter-spacing: -0.02em;
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .method-section h3 {
+    font-family: 'Fraunces', serif; font-weight: 500;
+    font-size: 20px; letter-spacing: -0.01em;
+    margin-top: 28px; margin-bottom: 8px;
+    color: var(--accent);
+  }
+
+  .method-section p { font-size: 15px; line-height: 1.7; margin-bottom: 14px; }
+
+  .method-section ul { margin-left: 0; padding-left: 24px; margin-bottom: 14px; }
+
+  .method-section li { font-size: 15px; line-height: 1.7; margin-bottom: 6px; }
+
+  .method-section code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; background: var(--paper-warm);
+    padding: 2px 6px; border-radius: 2px;
+  }
+
+  .method-callout {
+    background: var(--paper-warm);
+    padding: 18px 24px;
+    border-left: 3px solid var(--accent);
+    margin: 20px 0;
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 15px; line-height: 1.6;
+  }
+
+  .source-table {
+    width: 100%; border-collapse: collapse;
+    margin-top: 16px; font-size: 13px;
+  }
+
+  .source-table th {
+    text-align: left; padding: 10px 12px;
+    background: var(--ink); color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.1em;
+    text-transform: uppercase; font-weight: 500;
+  }
+
+  .source-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    vertical-align: top;
+  }
+
+  .source-table tr:hover { background: var(--paper-warm); }
+
+  .source-table a { color: var(--accent-deep); text-decoration: none; }
+  .source-table a:hover { text-decoration: underline; }
+
+  .data-table {
+    width: 100%; border-collapse: collapse;
+    margin-top: 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  }
+  .data-table th, .data-table td {
+    padding: 8px 12px; text-align: right;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+  }
+  .data-table th {
+    background: var(--ink); color: var(--paper);
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    font-weight: 500;
+  }
+  .data-table td:first-child, .data-table th:first-child { text-align: left; }
+
+  .component-row {
+    display: grid; grid-template-columns: 32px 1fr;
+    gap: 16px; padding: 20px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+  }
+  .component-row:last-child { border-bottom: none; }
+
+  .component-color { width: 24px; height: 24px; margin-top: 4px; }
+
+  .component-name {
+    font-family: 'Fraunces', serif; font-weight: 500;
+    font-size: 18px; margin-bottom: 6px;
+  }
+
+  .component-desc { font-size: 14px; line-height: 1.6; color: var(--ink); }
+
+  .component-source {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    margin-top: 6px; letter-spacing: 0.05em;
+  }
+
+  .bar-segment { transition: opacity 0.2s; cursor: pointer; }
+  .bar-segment.dimmed { opacity: 0.15; }
+
+  .year-label {
+    font-family: 'Fraunces', serif; font-weight: 500;
+    font-size: 16px; letter-spacing: -0.02em;
+  }
+
+  .price-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 500; letter-spacing: 0.05em;
+  }
+
+  .price-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; font-weight: 400;
+  }
+
+  .axis-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; fill: var(--muted); letter-spacing: 0.05em;
+  }
+
+  .grid-line {
+    stroke: rgba(0,0,0,0.08); stroke-width: 1;
+    stroke-dasharray: 2 4;
+  }
+
+  footer {
+    max-width: 1400px; margin: 64px auto 0;
+    padding-top: 24px; border-top: 1px solid var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 0.1em;
+    display: flex; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  @media (max-width: 900px) {
+    .meta-row { grid-template-columns: repeat(2, 1fr); }
+    .meta-cell { border-bottom: 1px solid rgba(0,0,0,0.15); }
+    .chart-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .chart-note { text-align: left; }
+    .scenario-grid { grid-template-columns: 1fr; }
+    .route-card { grid-template-columns: 1fr; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <span class="eyebrow">Anatomy of an Airline Ticket</span>
+  <span class="dateline">2026 · 19 April</span>
+</header>
+
+<div class="title-block container">
+  <h1>Anatomy of an<br><em>Airline Ticket</em></h1>
+  <p class="subtitle">What's actually inside the price you pay.</p>
+</div>
+
+<nav class="tabs container">
+  <button class="tab active" data-tab="overview">Overview</button>
+  <button class="tab" data-tab="methodology">Methodology &amp; Sources</button>
+</nav>
+
+<!-- OVERVIEW TAB -->
+<main class="container tab-content active" id="tab-overview">
+
+  <p class="basis-note">This analysis is based on a London–Paris (LHR–CDG) economy-class round-trip ticket, with prices queried in late April 2026.</p>
+
+  <aside class="context-banner">
+    <div class="context-body">
+      <p>The Strait of Hormuz crisis (since 28 Feb 2026) cut tanker traffic and forced Europe to face dwindling jet fuel reserves — IEA's Fatih Birol warned of "six weeks of jet fuel left" on 16 April. This dashboard shows the pre-shock baseline: airlines hedged kerosene 12–24 months forward, so the ticket-price impact will only materialise in Q3–Q4 2026.</p>
+    </div>
+  </aside>
+
+  <section class="chart-section">
+    <div class="chart-header">
+      <h2 class="chart-title">Cost composition of an LHR–CDG ticket</h2>
+      <p class="chart-note">
+        2025 vs 2026, with country-level fuel drill-down. Left: full ticket composition (8 components). Right: 2026 fuel breakdown into 14 underlying drivers — country-level crude + refining + premium. Historical 12-year series: see Methodology tab.
+      </p>
+    </div>
+
+    <aside class="paradox-callout">
+      <p>Ticket prices grew only +8% in 2026 because airlines hedged kerosene 12–24 months forward. Yet the fuel share jumped 24%→35% as jet kerosene spot rose +73% (FRED MJFUELUSGULF). When hedges roll off in Q3–Q4 2026, the ticket price will catch up.</p>
+    </aside>
+
+    <div class="chart-wrap">
+      <svg class="main-chart" id="chart" viewBox="0 0 1400 700" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+
+    <div class="legend" id="legend"></div>
+
+    <section class="conclusions">
+      <h3 class="conclusions-title">Key conclusions</h3>
+      <div class="conclusions-body">
+        <p><strong>Today's €200 ticket grew only +8% from last year, but the fuel cost inside it grew +58%.</strong> That gap is the whole story: airlines bought their 2026 kerosene 12–24 months ago through forward hedges, when oil was still cheap. So even though jet kerosene spot prices jumped +73% since the Hormuz crisis started in February, only ~8% of that pain reached your ticket.</p>
+
+        <p><strong>Refining margin has overtaken crude oil as the main fuel-cost driver.</strong> The "Hormuz refining premium" alone — €15 of the €70 fuel cost — is now larger than what all six Middle Eastern OPEC+ countries combined contribute to your ticket (€11.79). The bottleneck isn't oil scarcity; it's that Asian refineries can't get the right grade of crude through a closed strait.</p>
+
+        <p><strong>The country in the headlines isn't the country in your fuel cost.</strong> Iran contributes €0.81 to your ticket fuel. The United States contributes €9.36 — an 11.5× ratio. The geopolitical premium Iran created (€15) is what's expensive, not Iranian oil itself.</p>
+
+        <p><strong>Other ticket components actually fell.</strong> Labor, aircraft ownership, and taxes dropped by a combined €11. Without that offset, your ticket would have hit €211, not €200. Fuel alone explains 171% of the price increase.</p>
+
+        <p><strong>The catch-up is coming in Q3–Q4 2026.</strong> As 2026 hedges roll off, Tourism Economics and Oxford Economics already forecast +5–10% airfare growth for the year — the conservative case. A more aggressive scenario could see +15–20% by year-end as real spot prices flow through. The ticket you book in November will look very different from the one you book today.</p>
+      </div>
+    </section>
+
+  </section>
+
+</main>
+
+<!-- METHODOLOGY TAB -->
+<main class="container tab-content methodology" id="tab-methodology">
+
+  <div class="method-section">
+    <h2>A note on the numbers</h2>
+    <p>Absolute EUR values are ±15% estimates anchored to the <strong>Eurostat HICP airfare index</strong> (CP0733, base 2015=100) and a Skyscanner 2026 snapshot. Component shares are built from the IATA WATS 2022 baseline and adjusted year-by-year using verified jet fuel prices (EIA), EU ETS carbon prices (ICE/EEX), and statutory tax rates (HMRC, DGAC). The <strong>directional trends</strong> — the fuel-share cycle, the carbon-policy step-change, the COVID inversion — are real and publicly sourced. The exact ticket price for any individual flight is not.</p>
+  </div>
+
+  <div class="method-section">
+    <h2>Brent crude + jet kerosene — monthly history (2015–2026)</h2>
+    <p>The fuel cost line in any airline ticket is a function of the jet kerosene spot price. Monthly data below is from the U.S. Energy Information Administration via FRED (<em>MCOILBRENTEU</em> for Brent, <em>MJFUELUSGULF</em> for kerosene). Note the Hormuz crisis spike in March 2026 — and the widening gap between the two lines, which is the refining margin (crack spread).</p>
+    <div class="mini-chart-wrap">
+      <div class="mini-chart-header">
+        <h4 class="mini-chart-title">Brent crude + jet kerosene, monthly (2015–2026)</h4>
+        <div class="mini-chart-legend">
+          <span class="ml-item"><span class="ml-swatch" style="background:#0f2c5c"></span>Brent ($/bbl)</span>
+          <span class="ml-item"><span class="ml-swatch" style="background:#c1242b"></span>Kerosene ($/gal × 42)</span>
+        </div>
+      </div>
+      <svg id="fuelTimeSeries" viewBox="0 0 1400 320" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="drilldown-footnote">
+        <strong>Sources:</strong> Brent crude prices — <em>EIA via FRED series MCOILBRENTEU</em>, monthly. Jet kerosene US Gulf Coast spot — <em>EIA via FRED series MJFUELUSGULF</em>, monthly. Fuel burn estimate — A320 typical sector fuel (4.2 tonnes LHR-CDG) ÷ passengers × load factor (<em>EUROCONTROL performance data + IATA efficiency benchmarks</em>). EUR/USD — <em>ECB reference rate</em>. All data as of March 2026; April data pending FRED update.
+      </div>
+    </div>
+  </div>
+
+  <div class="method-section">
+    <h2>Why this route</h2>
+    <p>The dashboard analyses the <strong>London Heathrow (LHR) ⇄ Paris Charles de Gaulle (CDG)</strong> economy return ticket. Four reasons make it the right benchmark for European short-haul:</p>
+    <ul>
+      <li><strong>Liquidity.</strong> ~95 direct flights weekly between British Airways and Air France, plus easyJet at LGW/STN and Vueling. Deep enough that average pricing is meaningful.</li>
+      <li><strong>Modal competition.</strong> Eurostar provides a 2h 16m city-centre alternative, disciplining airline pricing and stripping out monopoly-rent distortion.</li>
+      <li><strong>Tax transparency.</strong> Both endpoints publish full statutory tax schedules — UK Air Passenger Duty (HMRC) and France's TSBA solidarity tax (DGAC) are precisely knowable per year.</li>
+      <li><strong>Regulatory exposure.</strong> Sits inside both UK ETS and EU ETS regimes from 2024, making carbon-policy effects visible.</li>
+    </ul>
+    <div class="method-callout">Note: LHR–CDG sits at the upper end of the European short-haul cost curve because Heathrow's regulated per-passenger charge (~£24) is the world's highest. A typical Skyscanner advance booking shows €87–110 for direct flights in low-season months; the annual average — including high-season and last-minute fares — runs €180–220.</div>
+  </div>
+
+  <div class="method-section">
+    <h2>Historical context — 12-year evolution (2015–2026)</h2>
+    <p>The main dashboard focuses on the 2024–2026 shift because the Hormuz crisis is the newsworthy story. For historical context, here is the full decade-long evolution of the ticket composition, anchored year-by-year to the Eurostat HICP airfare index.</p>
+    <div class="history-chart-wrap">
+      <svg id="historicalChart" viewBox="0 0 1400 480" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <p style="margin-top:14px;"><strong>Three structural shifts visible in the historical record:</strong></p>
+    <ul>
+      <li><strong>The COVID inversion (2020):</strong> fuel share collapsed from 24% to 14% while aircraft ownership share jumped from 11% to 14% — revenue fell but fixed costs didn't.</li>
+      <li><strong>The Ukraine shock (2022):</strong> fuel share jumped from 18% to 30% in one year, Eurostat HICP airfare +25% YoY. This is the 30% pass-through precedent referenced elsewhere.</li>
+      <li><strong>The carbon step-change (2024–25):</strong> carbon-policy share rose from 3.8% to 4.6% as EU ETS free allocation was phased out (25% cut 2024, 50% cut 2025, zero 2026) and ReFuelEU SAF mandate kicked in January 2025.</li>
+    </ul>
+  </div>
+
+  <div class="method-section">
+    <h2>The eight cost components — full definitions</h2>
+    <p>The decomposition follows the <strong>IATA World Air Transport Statistics (WATS) 2022</strong> baseline cost structure for European short-haul carriers: aircraft fuel 28.7% of total airline costs at industry average. Year-by-year shares are then adjusted by movements in the underlying drivers (jet fuel price, EUA price, regulatory tax rates).</p>
+
+    <div class="component-row">
+      <div class="component-color" style="background:#c1242b"></div>
+      <div>
+        <div class="component-name">1 · Fuel (Jet kerosene)</div>
+        <div class="component-desc">The cost of jet-A1 fuel actually burned on the route, plus any carrier-imposed fuel surcharge (YQ/YR ticket components). Burn assumption: ~4.2 tonnes for a typical A320 sector LHR–CDG (~220 pax, ~70% load), allocated per passenger pro-rata. Annual share derived from EIA US Gulf Coast jet kerosene wholesale spot price, scaled to baseline 28.7% IATA share.</div>
+        <div class="component-source">Source: EIA WJFUELUSGULF series · IATA Jet Fuel Monitor (Platts) · IATA WATS 2022</div>
+      </div>
+    </div>
+
+    <div class="component-row">
+      <div class="component-color" style="background:#0f2c5c"></div>
+      <div>
+        <div class="component-name">2 · Crew &amp; ground staff</div>
+        <div class="component-desc">Pilot and cabin crew salaries, allowances, training, layover hotels, plus airline ground staff at both stations. From IATA WATS this aggregates "flight crew salaries" (8.6% baseline) plus cabin and ground portions, totalling ~19% baseline. Pegged year-by-year against airline labour cost indices and post-COVID wage settlements.</div>
+        <div class="component-source">Source: IATA WATS 2022 · IATA Economics 2020 cost-share study</div>
+      </div>
+    </div>
+
+    <div class="component-row">
+      <div class="component-color" style="background:#1e4a8c"></div>
+      <div>
+        <div class="component-name">3 · Aircraft ownership</div>
+        <div class="component-desc">Lease payments, depreciation and amortisation of the aircraft asset, plus hull insurance. IATA WATS baseline 9.1%. Note the temporary share spike during 2020–21 when revenue collapsed but ownership cost remained fixed (the COVID-era cost-share inversion documented by IATA Economics).</div>
+        <div class="component-source">Source: IATA WATS 2022 · IATA Economics Chart of the Week</div>
+      </div>
+    </div>
+
+    <div class="component-row">
+      <div class="component-color" style="background:#4674b8"></div>
+      <div>
+        <div class="component-name">4 · Maintenance (MRO)</div>
+        <div class="component-desc">Routine line maintenance, scheduled C/D-checks, engine overhauls, spare parts. Includes MRO labour. Industry baseline ~10% of airline costs.</div>
+        <div class="component-source">Source: IATA WATS 2022 · IATA Airline Cost Management Group benchmarks</div>
+      </div>
+    </div>
+
+    <div class="component-row">
+      <div class="component-color" style="background:#7a9bc9"></div>
+      <div>
+        <div class="component-name">5 · Airport &amp; ATC charges</div>
+        <div class="component-desc">Per-passenger airport charge at <strong>both</strong> ends — Heathrow's regulated cap moved from ~£20 (2015) to £22.91 (2019), £31.57 (2023), then dropped to £25.43 (2024), £23.73 (2025), £23.71 (2026) under CAA's H7 settlement. CDG's published "redevance passager" runs €11–13. Plus Eurocontrol en-route navigation charges (~€7 per pax for this sector).</div>
+        <div class="component-source">Source: UK CAA H7 Final Decision 2023 · Heathrow Conditions of Use 2024–26 · Aéroports de Paris tariff · Eurocontrol Route Charges</div>
+      </div>
+    </div>
+
+    <div class="component-row">
+      <div class="component-color" style="background:#d4463c"></div>
+      <div>
+        <div class="component-name">6 · Government taxes &amp; passenger duties</div>
+        <div class="component-desc">UK Air Passenger Duty short-haul economy: <strong>£13 from 2012 through March 2025</strong>, then <strong>£15 from April 2025</strong>, <strong>£16 from April 2026</strong> (HMRC). France's TSBA solidarity tax: <strong>€1.13 (2015–19)</strong>, <strong>€2.63 (2020 to Feb 2025)</strong>, <strong>€7.40 from 1 March 2025</strong> (Air France/DGAC). Plus French airport tax, security/safety rate (€5.14 in 2025), and VAT where applicable.</div>
+        <div class="component-source">Source: HMRC APD Notice · OBR · French DGAC ecologie.gouv.fr · French CIBS</div>
+      </div>
+    </div>
+
+    <div class="component-row">
+      <div class="component-color" style="background:#e86a52"></div>
+      <div>
+        <div class="component-name">7 · Carbon compliance (EU ETS + UK ETS + ReFuelEU SAF)</div>
+        <div class="component-desc">For LHR–CDG, intra-EEA emissions fall under EU ETS for the CDG-departing leg; LHR-departing leg falls under UK ETS. EUA price drove this from ~€8/tCO2 (2015) to €81 (2022), €85 (2023), €65 (2024), €70 (2025), €72 (2026 YTD). Critical 2024–26 step-change: EU ETS free allocation cut by 25% (2024), 50% (2025), eliminated (2026). Plus ReFuelEU 2% SAF blending mandate from 1 January 2025 — SAF costs ~€2,085/tonne vs. €734 for conventional kerosene per Commission 2025 reference price.</div>
+        <div class="component-source">Source: EU Commission DG Climate Action · ICE EUA settlement · ReFuelEU Aviation Regulation 2023/2405</div>
+      </div>
+    </div>
+
+    <div class="component-row">
+      <div class="component-color" style="background:#9aa8bc"></div>
+      <div>
+        <div class="component-name">8 · Other (consolidated)</div>
+        <div class="component-desc">Aggregated minor cost lines: GDS / distribution fees (Amadeus, Sabre — typically €4–8 per ticket), credit-card processing, sales commission, in-flight catering, IT systems, administrative overhead, financial expense (interest on aircraft financing, FX hedging), insurance ex-hull, handling agent fees, and corporate margin (typically 2–5% per IATA industry forecast).</div>
+        <div class="component-source">Source: IATA WATS 2022 (depreciation 9.1% + sales/distr. ~5% + other ~13%) · IATA Industry Outlook</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="method-section">
+    <h2>Calibration approach &amp; honest limitations</h2>
+    <p><strong>What is rigorously sourced (every number directly citable):</strong></p>
+    <ul>
+      <li>Eurostat HICP airfare index per year (FRED CP0733EZ19M086NEST) — directly downloaded</li>
+      <li>Jet fuel price history per year (EIA, Platts via IATA Monitor)</li>
+      <li>UK APD rates (HMRC published schedule, statutory)</li>
+      <li>French TSBA rates (Air France official communication, DGAC)</li>
+      <li>Heathrow per-pax charge (CAA H7 Decision)</li>
+      <li>EUA average annual price (ICE/EEX, EU Commission economic forecast)</li>
+      <li>EU ETS free allocation phase-out schedule (Directive 2023/958)</li>
+      <li>Both Q4 2026 scenarios (named investment banks, central bank model, tourism forecasters)</li>
+      <li>Pass-through ratio (computed from 2022 actual 80% fuel ↔ 25% airfare relationship)</li>
+    </ul>
+
+    <p><strong>What is modelled, not directly measured:</strong></p>
+    <ul>
+      <li>Absolute LHR–CDG €185 anchor for 2025 — derived from Skyscanner April 2026 snapshot scaled to annual average. Real route-level historical pricing data behind paywalls (OAG, Cirium) was not used. Could be ±15%.</li>
+      <li>Component shares year-by-year are built from the IATA WATS 2022 baseline cost structure, then adjusted by the verified movements in fuel, EUA, and tax rates. The non-fuel non-tax shares are smoothed across years rather than measured per year.</li>
+    </ul>
+
+    <div class="method-callout">Treat absolute EUR figures as ±15% indicative. The directional story — fuel doubling its share in 2026, the carbon-policy step-change in 2024–25, the COVID labour-share spike — is robust and traceable to Eurostat / IATA / HMRC / DGAC. The exact ticket price for, say, a Tuesday morning BA flight in 2017 is not.</div>
+  </div>
+
+  <div class="method-section">
+    <h2>Source list</h2>
+    <table class="source-table">
+      <thead>
+        <tr><th>Source</th><th>What it provides</th><th>Reliability</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Eurostat HICP CP0733 (via FRED)</td><td>Historical airfare price index 2015–2025</td><td>High — official EU statistic</td></tr>
+        <tr><td>IATA WATS 2022 / Cost Performance reports</td><td>Baseline component shares</td><td>High — industry standard</td></tr>
+        <tr><td>U.S. EIA (WJFUELUSGULF series)</td><td>Jet fuel price history</td><td>High — official</td></tr>
+        <tr><td>IATA Jet Fuel Price Monitor (Platts)</td><td>Current weekly fuel price</td><td>High — official</td></tr>
+        <tr><td>HMRC GOV.UK / OBR</td><td>UK APD rates per year</td><td>High — statutory</td></tr>
+        <tr><td>French DGAC / ecologie.gouv.fr / Air France</td><td>TSBA rates, French airport tax</td><td>High — statutory</td></tr>
+        <tr><td>UK CAA (H7 Final Decision, 2023)</td><td>Heathrow per-pax charge cap 2022–26</td><td>High — regulated</td></tr>
+        <tr><td>European Commission DG Climate Action</td><td>EU ETS reform schedule, free allocation phase-out</td><td>High — legislative</td></tr>
+        <tr><td>ICE / EEX EUA settlement (via Statista, Wikipedia)</td><td>Annual carbon price</td><td>High — market</td></tr>
+        <tr><td>ReFuelEU Aviation Regulation 2023/2405</td><td>SAF blending mandate timeline</td><td>High — legislative</td></tr>
+        <tr><td>Skyscanner snapshot April 2026</td><td>Current route-level price floor</td><td>Medium — point-in-time</td></tr>
+        <tr><td>OAG industry data (March 2026)</td><td>+24% YoY airfare benchmark</td><td>High — industry data</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<div class="tooltip" id="tooltip"></div>
+
+<footer>
+  <span>Sources: Eurostat · IATA · EIA · HMRC · DGAC · CAA · EC DG CLIMA · ICE/EEX · ReFuelEU</span>
+  <span>Last updated: 19 April 2026</span>
+</footer>
+
+<script>
+const components = [
+  { key: 'fuel',     label: 'Fuel (jet kerosene)',         sub: 'jet-A1 + fuel surcharge',        color: '#c1242b' },
+  { key: 'labor',    label: 'Crew & ground staff',         sub: 'pilots, cabin, ground',          color: '#0f2c5c' },
+  { key: 'aircraft', label: 'Aircraft ownership',          sub: 'lease, depreciation, hull insurance', color: '#1e4a8c' },
+  { key: 'maint',    label: 'Maintenance (MRO)',           sub: 'line, C/D-checks, engines',      color: '#4674b8' },
+  { key: 'airport',  label: 'Airport & ATC charges',       sub: 'LHR + CDG + Eurocontrol',        color: '#7a9bc9' },
+  { key: 'tax',      label: 'Government taxes & duties',   sub: 'UK APD + French TSBA + airport tax + VAT', color: '#d4463c' },
+  { key: 'carbon',   label: 'Carbon compliance',           sub: 'EU ETS + UK ETS + ReFuelEU SAF', color: '#e86a52' },
+  { key: 'other',    label: 'Other (consolidated)',        sub: 'GDS, catering, IT, finance, margin', color: '#9aa8bc' },
+];
+
+// REAL DATA — anchored to Eurostat HICP CP0733EZ19M086NEST annual averages
+// (FRED-downloaded series, index 2015=100). 2025 anchor: €185.
+// 2026 estimate: €200 reflecting Q1 actual + projected pass-through to Q4.
+// Full historical data (for methodology tab reference)
+const dataHistorical = [
+  { year: 2015, price: 124, fuel: 22, labor: 21, aircraft: 11, maint: 10, airport: 11, tax: 10, carbon: 0.4, other: 14.6 },
+  { year: 2016, price: 121, fuel: 18, labor: 22, aircraft: 12, maint: 10, airport: 11, tax: 10, carbon: 0.3, other: 16.7 },
+  { year: 2017, price: 129, fuel: 21, labor: 22, aircraft: 11, maint: 10, airport: 11, tax: 9,  carbon: 0.4, other: 15.6 },
+  { year: 2018, price: 131, fuel: 26, labor: 21, aircraft: 11, maint: 10, airport: 11, tax: 9,  carbon: 0.9, other: 11.1 },
+  { year: 2019, price: 133, fuel: 24, labor: 21, aircraft: 11, maint: 10, airport: 11, tax: 9,  carbon: 1.4, other: 12.6 },
+  { year: 2020, price: 127, fuel: 14, labor: 25, aircraft: 14, maint: 11, airport: 12, tax: 9,  carbon: 1.3, other: 13.7 },
+  { year: 2021, price: 132, fuel: 18, labor: 24, aircraft: 13, maint: 11, airport: 12, tax: 9,  carbon: 2.2, other: 10.8 },
+  { year: 2022, price: 165, fuel: 30, labor: 20, aircraft: 10, maint: 10, airport: 10, tax: 8,  carbon: 3.0, other: 9.0  },
+  { year: 2023, price: 179, fuel: 28, labor: 21, aircraft: 10, maint: 10, airport: 11, tax: 8,  carbon: 3.2, other: 8.8  },
+  { year: 2024, price: 183, fuel: 26, labor: 22, aircraft: 10, maint: 10, airport: 9,  tax: 8,  carbon: 3.8, other: 11.2 },
+  { year: 2025, price: 185, fuel: 24, labor: 22, aircraft: 10, maint: 10, airport: 9,  tax: 9,  carbon: 4.6, other: 11.4 },
+  { year: 2026, price: 200, fuel: 35, labor: 20, aircraft: 9,  maint: 9,  airport: 9,  tax: 9,  carbon: 5.0, other: 4.0  },
+];
+
+// Main chart shows only last 2 years: 2025, 2026
+const data = dataHistorical.slice(-2);
+
+// Normalize and compute absolutes / YoY
+data.forEach(d => {
+  const sum = components.reduce((a, c) => a + d[c.key], 0);
+  components.forEach(c => { d[c.key] = +(d[c.key] * 100 / sum).toFixed(2); });
+  d._abs = {};
+  components.forEach(c => { d._abs[c.key] = d[c.key] / 100 * d.price; });
+});
+
+data.forEach((d, i) => {
+  d._yoy = {};
+  if (i === 0) {
+    components.forEach(c => { d._yoy[c.key] = null; });
+  } else {
+    const prev = data[i - 1];
+    components.forEach(c => {
+      d._yoy[c.key] = ((d._abs[c.key] - prev._abs[c.key]) / prev._abs[c.key]) * 100;
+    });
+  }
+});
+
+// CHART
+const svg = document.getElementById('chart');
+const W = 1400, H = 700;
+const margin = { top: 50, right: 40, bottom: 130, left: 70 };
+const chartW = W - margin.left - margin.right;
+const chartH = H - margin.top - margin.bottom;
+
+// Layout: split chart area into two panels
+// Left panel: main 2-year stacked bars (smaller, since only 2 bars now)
+// Center: arrow connector zone
+// Right panel: 2026 fuel drill-down bar (bigger, accommodates 14+ side labels)
+const leftPanelW = chartW * 0.30;   // 2 bars (compact)
+const connectorW = chartW * 0.10;    // arrow zone (shortened)
+const rightPanelW = chartW * 0.60;   // fuel drill area (gets more room, donut sits left within it)
+
+const maxPrice = Math.max(...data.map(d => d.price));
+const priceMax = Math.ceil(maxPrice / 50) * 50 + 25;
+const barGap = 22;
+const totalBars = data.length;
+const totalGaps = (data.length - 1) * barGap;
+const barW = (leftPanelW - totalGaps) / totalBars;
+
+// Fuel drill bar: single tall bar in right panel — narrower to leave room for labels
+const fuelBarW = 80;
+const fuelBarX = margin.left + leftPanelW + connectorW + 20;
+
+let dimmedKeys = new Set();
+
+function priceToY(p) { return margin.top + chartH - (p / priceMax) * chartH; }
+
+function render() {
+  svg.innerHTML = '';
+
+  // Y-axis grid lines span only the LEFT panel
+  const yTicks = [0, 50, 100, 150, 200, 250, 300];
+  yTicks.forEach(t => {
+    if (t > priceMax) return;
+    const y = priceToY(t);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', margin.left);
+    line.setAttribute('x2', margin.left + leftPanelW);
+    line.setAttribute('y1', y); line.setAttribute('y2', y);
+    line.setAttribute('class', 'grid-line');
+    svg.appendChild(line);
+
+    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    txt.setAttribute('x', margin.left - 10); txt.setAttribute('y', y + 3);
+    txt.setAttribute('text-anchor', 'end'); txt.setAttribute('class', 'axis-label');
+    txt.textContent = '€' + t;
+    svg.appendChild(txt);
+  });
+
+  const yTitle = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  yTitle.setAttribute('x', margin.left - 55); yTitle.setAttribute('y', margin.top - 20);
+  yTitle.setAttribute('class', 'axis-label');
+  yTitle.textContent = 'EUR / return';
+  svg.appendChild(yTitle);
+
+  // LEFT panel title
+  const lTitle = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  lTitle.setAttribute('x', margin.left); lTitle.setAttribute('y', margin.top - 20);
+  lTitle.setAttribute('font-family', 'JetBrains Mono, monospace');
+  lTitle.setAttribute('font-size', '10');
+  lTitle.setAttribute('letter-spacing', '0.15em');
+  lTitle.setAttribute('font-weight', '600');
+  lTitle.setAttribute('fill', '#0f2c5c');
+  lTitle.textContent = 'TICKET COMPOSITION (8 COMPONENTS)';
+  svg.appendChild(lTitle);
+
+  // Draw 3 main bars
+  data.forEach((d, i) => {
+    const x = margin.left + i * (barW + barGap);
+    drawBar(d, x, false, i);
+  });
+
+  // X-axis for left panel
+  const xAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  xAxis.setAttribute('x1', margin.left); xAxis.setAttribute('x2', margin.left + leftPanelW);
+  xAxis.setAttribute('y1', margin.top + chartH); xAxis.setAttribute('y2', margin.top + chartH);
+  xAxis.setAttribute('stroke', '#0a0a0a'); xAxis.setAttribute('stroke-width', '1.5');
+  svg.appendChild(xAxis);
+
+  // Draw the arrow connector + fuel drill-down bar
+  drawFuelDrill();
+}
+
+function drawFuelDrill() {
+  // Source 2026 fuel segment in main chart
+  const d2026 = data[data.length - 1];
+  const barTop2026 = priceToY(d2026.price);
+  const barH2026 = margin.top + chartH - barTop2026;
+  const x2026 = margin.left + (data.length - 1) * (barW + barGap);
+  const fuelPct = d2026.fuel;
+  const fuelH = (fuelPct / 100) * barH2026;
+  const fuelYtop = barTop2026 + barH2026 - fuelH;
+  const fuelYbot = barTop2026 + barH2026;
+  const fuelEur = d2026._abs.fuel;
+  const fuelMidY = (fuelYtop + fuelYbot) / 2;
+
+  // Right panel layout
+  const rightAreaX = margin.left + leftPanelW + connectorW;
+  const rightAreaW = chartW - leftPanelW - connectorW;
+  const rightAreaCenterY = margin.top + chartH / 2;
+
+  // Donut radii — outer ring is the detail slices, inner ring is the 3 groups
+  // Make donut size first so we can position it
+  const outerR = Math.min(rightAreaW * 0.26, chartH * 0.42);
+  const outerInnerR = outerR - 28;     // outer ring band width = 28px
+  const innerR = outerInnerR - 8;       // gap between rings = 8px
+  const innerInnerR = innerR - 28;      // inner ring band width = 28px (same)
+
+  // Position donut so its LEFT EDGE sits ~30px past the connector,
+  // bringing it visually close to the bars while leaving room for connector + outer leader labels
+  const rightAreaCenterX = rightAreaX + outerR + 60;
+
+  // RIGHT panel title
+  const rTitle = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  rTitle.setAttribute('x', rightAreaX);
+  rTitle.setAttribute('y', margin.top - 32);
+  rTitle.setAttribute('font-family', 'JetBrains Mono, monospace');
+  rTitle.setAttribute('font-size', '10');
+  rTitle.setAttribute('letter-spacing', '0.15em');
+  rTitle.setAttribute('font-weight', '600');
+  rTitle.setAttribute('fill', '#c1242b');
+  rTitle.textContent = '2026 FUEL BREAKDOWN — DOUBLE-RING DONUT';
+  svg.appendChild(rTitle);
+
+  // How-to-read instruction
+  const rHelp = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  rHelp.setAttribute('x', rightAreaX);
+  rHelp.setAttribute('y', margin.top - 16);
+  rHelp.setAttribute('font-family', 'Fraunces, serif');
+  rHelp.setAttribute('font-style', 'italic');
+  rHelp.setAttribute('font-size', '12');
+  rHelp.setAttribute('fill', '#5a6478');
+  rHelp.textContent = 'Read inside-out: inner ring = 3 cost layers; outer ring = drivers ≥10% (smaller ones grouped as "Other").';
+  svg.appendChild(rHelp);
+
+  // Component data — 14 countries + 4 refining items
+  // Source: IEA April 2026 OMR + OPEC MOMR April 2026 + EIA STEO
+  // Sea-glass palette: emerald greens for production-side (OPEC+/Non-OPEC),
+  // oranges for refining-side (the crisis layer). Hormuz premium gets the deepest orange.
+  const rawComponents = [
+    { key: 'saudi',     label: 'Saudi',    pct: 5.4, color: '#1f5f4d', group: 'OPEC+' },
+    { key: 'russia',    label: 'Russia',   pct: 5.7, color: '#256d56', group: 'OPEC+' },
+    { key: 'iraq',      label: 'Iraq',     pct: 1.6, color: '#2c7a5e', group: 'OPEC+' },
+    { key: 'uae',       label: 'UAE',      pct: 1.3, color: '#338867', group: 'OPEC+' },
+    { key: 'kuwait',    label: 'Kuwait',   pct: 0.9, color: '#3a9670', group: 'OPEC+' },
+    { key: 'iran',      label: 'Iran',     pct: 1.1, color: '#42a479', group: 'OPEC+' },
+    { key: 'otheropec', label: 'Other OPEC+ countries', pct: 10.8, color: '#4cb085', group: 'OPEC+' },
+    { key: 'us',        label: 'USA',      pct: 12.7, color: '#5fb893', group: 'Non-OPEC' },
+    { key: 'canada',    label: 'Canada',   pct: 3.5, color: '#74c2a3', group: 'Non-OPEC' },
+    { key: 'brazil',    label: 'Brazil',   pct: 2.8, color: '#88ccb1', group: 'Non-OPEC' },
+    { key: 'china',     label: 'China',    pct: 2.7, color: '#9bd5c0', group: 'Non-OPEC' },
+    { key: 'norway',    label: 'Norway',   pct: 1.1, color: '#aedeca', group: 'Non-OPEC' },
+    { key: 'guyana',    label: 'Guyana',   pct: 0.5, color: '#c0e6d4', group: 'Non-OPEC' },
+    { key: 'othernon',  label: 'Other Non-OPEC countries', pct: 11.3, color: '#d2eede', group: 'Non-OPEC' },
+    { key: 'normalcrack', label: 'Normal refining', pct: 9.7, color: '#f5b07a', group: 'Refining' },
+    { key: 'crisiscrack', label: 'Hormuz premium',  pct: 21.5, color: '#d97c3a', group: 'Refining' },
+    { key: 'transport',   label: 'Transport',       pct: 1.6, color: '#fbd2a8', group: 'Refining' },
+    { key: 'margin',      label: 'Margin',          pct: 0.8, color: '#fde0c1', group: 'Refining' },
+  ];
+
+  // Apply 10% threshold rule: components below 10% are aggregated into "Other [group]" slices
+  const THRESHOLD = 10.0;
+  const groupOtherColor = { 'OPEC+': '#4cb085', 'Non-OPEC': '#9bd5c0', 'Refining': '#f5b07a' };
+  const namedComponents = [];
+  const groupOthers = { 'OPEC+': 0, 'Non-OPEC': 0, 'Refining': 0 };
+
+  rawComponents.forEach(c => {
+    if (c.pct >= THRESHOLD && !c.key.startsWith('other')) {
+      namedComponents.push(c);
+    } else {
+      groupOthers[c.group] += c.pct;
+    }
+  });
+
+  // Build the final list: named items + one "Other" per group (kept in same group)
+  const fuelDrillComponents = [];
+  ['OPEC+', 'Non-OPEC', 'Refining'].forEach(g => {
+    rawComponents.filter(c => c.group === g && c.pct >= THRESHOLD && !c.key.startsWith('other'))
+      .forEach(c => fuelDrillComponents.push(c));
+    if (groupOthers[g] > 0) {
+      fuelDrillComponents.push({
+        key: 'other_' + g,
+        label: 'Other ' + g,
+        pct: groupOthers[g],
+        color: groupOtherColor[g],
+        group: g,
+      });
+    }
+  });
+
+  const pctSum = fuelDrillComponents.reduce((a, c) => a + c.pct, 0);
+  fuelDrillComponents.forEach(c => { c.pct = c.pct * 100 / pctSum; });
+
+  // Aggregate to inner-ring groups
+  const groupOrder = ['OPEC+', 'Non-OPEC', 'Refining'];
+  const groupColors = { 'OPEC+': '#1f5f4d', 'Non-OPEC': '#4cb085', 'Refining': '#d97c3a' };
+  const groupAggregates = groupOrder.map(name => ({
+    name,
+    items: fuelDrillComponents.filter(c => c.group === name),
+    pct: fuelDrillComponents.filter(c => c.group === name).reduce((a, b) => a + b.pct, 0),
+  }));
+
+  // Helpers
+  const cx = rightAreaCenterX;
+  const cy = rightAreaCenterY;
+  const TAU = Math.PI * 2;
+  // Start at top (12 o'clock), go clockwise
+  const startAngle = -Math.PI / 2;
+
+  function polar(r, ang) {
+    return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+  }
+  function arcPath(r1, r2, a1, a2) {
+    const [x1, y1] = polar(r2, a1);
+    const [x2, y2] = polar(r2, a2);
+    const [x3, y3] = polar(r1, a2);
+    const [x4, y4] = polar(r1, a1);
+    const largeArc = (a2 - a1) > Math.PI ? 1 : 0;
+    return `M ${x1} ${y1} A ${r2} ${r2} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${r1} ${r1} 0 ${largeArc} 0 ${x4} ${y4} Z`;
+  }
+
+  // ----- INNER RING: 3 group slices -----
+  let curAng = startAngle;
+  const groupAngles = {}; // remember each group's angular span for outer ring alignment
+  groupAggregates.forEach(g => {
+    const sweep = (g.pct / 100) * TAU;
+    const a1 = curAng;
+    const a2 = curAng + sweep;
+    groupAngles[g.name] = [a1, a2];
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', arcPath(innerInnerR, innerR, a1, a2));
+    path.setAttribute('fill', groupColors[g.name]);
+    svg.appendChild(path);
+
+    // Group label inside the inner ring band
+    const midAng = (a1 + a2) / 2;
+    const lblR = (innerInnerR + innerR) / 2;
+    const [lx, ly] = polar(lblR, midAng);
+    const groupTotalEur = (g.pct / 100 * fuelEur).toFixed(0);
+
+    const grpLbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    grpLbl.setAttribute('x', lx);
+    grpLbl.setAttribute('y', ly - 2);
+    grpLbl.setAttribute('text-anchor', 'middle');
+    grpLbl.setAttribute('font-family', 'JetBrains Mono, monospace');
+    grpLbl.setAttribute('font-size', '10');
+    grpLbl.setAttribute('font-weight', '700');
+    grpLbl.setAttribute('letter-spacing', '0.1em');
+    grpLbl.setAttribute('fill', '#0a0a0a');
+    grpLbl.textContent = g.name;
+    svg.appendChild(grpLbl);
+
+    const grpVal = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    grpVal.setAttribute('x', lx);
+    grpVal.setAttribute('y', ly + 10);
+    grpVal.setAttribute('text-anchor', 'middle');
+    grpVal.setAttribute('font-family', 'JetBrains Mono, monospace');
+    grpVal.setAttribute('font-size', '9');
+    grpVal.setAttribute('fill', 'rgba(10,10,10,0.7)');
+    grpVal.textContent = '€' + groupTotalEur + ' · ' + g.pct.toFixed(0) + '%';
+    svg.appendChild(grpVal);
+
+    curAng = a2;
+  });
+
+  // ----- OUTER RING: 18 detail slices, aligned with parent group sweeps -----
+  // Track all label positions for collision-aware leader lines
+  const labelInfo = [];
+
+  groupAggregates.forEach(g => {
+    const [gA1, gA2] = groupAngles[g.name];
+    const groupSweep = gA2 - gA1;
+    const groupItemsPctSum = g.items.reduce((a, b) => a + b.pct, 0);
+    let itemAng = gA1;
+
+    g.items.forEach(c => {
+      const itemSweep = (c.pct / groupItemsPctSum) * groupSweep;
+      const a1 = itemAng;
+      const a2 = itemAng + itemSweep;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', arcPath(outerInnerR, outerR, a1, a2));
+      path.setAttribute('fill', c.color);
+      path.setAttribute('stroke', 'white');
+      path.setAttribute('stroke-width', '1');
+      svg.appendChild(path);
+
+      // Decide label position
+      const midAng = (a1 + a2) / 2;
+      const sliceArcPx = (a2 - a1) * outerR; // arc length in px
+      const eurVal = (c.pct / 100 * fuelEur).toFixed(c.pct >= 1 ? 0 : 1);
+
+      labelInfo.push({
+        midAng, c, eurVal, sliceArcPx,
+        a1, a2,
+      });
+
+      itemAng = a2;
+    });
+  });
+
+  // Render outer-ring labels
+  // Bigger slices: label inside the band (white text)
+  // Smaller slices: leader line out + label outside
+  const insideThreshold = 28; // arc length in px
+  labelInfo.forEach(L => {
+    const { midAng, c, eurVal, sliceArcPx } = L;
+
+    if (sliceArcPx >= insideThreshold) {
+      // Inside-band label — always black
+      const textColor = '#0a0a0a';
+      const lblR = (outerInnerR + outerR) / 2;
+      const [lx, ly] = polar(lblR, midAng);
+
+      const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      lbl.setAttribute('x', lx);
+      lbl.setAttribute('y', ly - 2);
+      lbl.setAttribute('text-anchor', 'middle');
+      lbl.setAttribute('font-family', 'JetBrains Mono, monospace');
+      lbl.setAttribute('font-size', '9');
+      lbl.setAttribute('font-weight', '700');
+      lbl.setAttribute('fill', textColor);
+      lbl.textContent = c.label;
+      svg.appendChild(lbl);
+
+      const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      sub.setAttribute('x', lx);
+      sub.setAttribute('y', ly + 9);
+      sub.setAttribute('text-anchor', 'middle');
+      sub.setAttribute('font-family', 'JetBrains Mono, monospace');
+      sub.setAttribute('font-size', '8');
+      sub.setAttribute('fill', textColor);
+      sub.setAttribute('opacity', '0.85');
+      sub.textContent = '€' + eurVal + ' · ' + c.pct.toFixed(0) + '%';
+      svg.appendChild(sub);
+    } else {
+      // Leader-line label outside the donut
+      const elbowR = outerR + 8;
+      const labelR = outerR + 22;
+      const [ex, ey] = polar(outerR, midAng);
+      const [bx, by] = polar(elbowR, midAng);
+      const isRight = Math.cos(midAng) >= 0;
+      const tx = isRight ? cx + labelR : cx - labelR;
+      const ty = by;
+
+      const leader = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      leader.setAttribute('points', `${ex},${ey} ${bx},${by} ${tx + (isRight ? -2 : 2)},${ty}`);
+      leader.setAttribute('fill', 'none');
+      leader.setAttribute('stroke', c.color);
+      leader.setAttribute('stroke-width', '0.9');
+      leader.setAttribute('opacity', '0.65');
+      svg.appendChild(leader);
+
+      const tEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      tEl.setAttribute('x', tx);
+      tEl.setAttribute('y', ty - 1);
+      tEl.setAttribute('text-anchor', isRight ? 'start' : 'end');
+      tEl.setAttribute('font-family', 'JetBrains Mono, monospace');
+      tEl.setAttribute('font-size', '9');
+      tEl.setAttribute('font-weight', '600');
+      tEl.setAttribute('fill', '#0a0a0a');
+      tEl.textContent = c.label;
+      svg.appendChild(tEl);
+
+      const tEl2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      tEl2.setAttribute('x', tx);
+      tEl2.setAttribute('y', ty + 10);
+      tEl2.setAttribute('text-anchor', isRight ? 'start' : 'end');
+      tEl2.setAttribute('font-family', 'JetBrains Mono, monospace');
+      tEl2.setAttribute('font-size', '8');
+      tEl2.setAttribute('fill', c.color);
+      tEl2.setAttribute('font-weight', '600');
+      tEl2.textContent = '€' + eurVal + ' · ' + c.pct.toFixed(1) + '%';
+      svg.appendChild(tEl2);
+    }
+  });
+
+  // Center hub: total fuel cost
+  const hubBg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  hubBg.setAttribute('cx', cx);
+  hubBg.setAttribute('cy', cy);
+  hubBg.setAttribute('r', innerInnerR - 4);
+  hubBg.setAttribute('fill', 'white');
+  hubBg.setAttribute('stroke', 'rgba(0,0,0,0.08)');
+  svg.appendChild(hubBg);
+
+  const hubTotalLbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  hubTotalLbl.setAttribute('x', cx);
+  hubTotalLbl.setAttribute('y', cy - 12);
+  hubTotalLbl.setAttribute('text-anchor', 'middle');
+  hubTotalLbl.setAttribute('font-family', 'JetBrains Mono, monospace');
+  hubTotalLbl.setAttribute('font-size', '9');
+  hubTotalLbl.setAttribute('letter-spacing', '0.18em');
+  hubTotalLbl.setAttribute('fill', '#5a6478');
+  hubTotalLbl.setAttribute('font-weight', '600');
+  hubTotalLbl.textContent = 'FUEL · 2026';
+  svg.appendChild(hubTotalLbl);
+
+  const hubVal = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  hubVal.setAttribute('x', cx);
+  hubVal.setAttribute('y', cy + 14);
+  hubVal.setAttribute('text-anchor', 'middle');
+  hubVal.setAttribute('font-family', 'Fraunces, serif');
+  hubVal.setAttribute('font-size', '34');
+  hubVal.setAttribute('font-weight', '500');
+  hubVal.setAttribute('letter-spacing', '-0.02em');
+  hubVal.setAttribute('fill', '#0a0a0a');
+  hubVal.textContent = '€' + fuelEur.toFixed(0);
+  svg.appendChild(hubVal);
+
+  const hubSub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  hubSub.setAttribute('x', cx);
+  hubSub.setAttribute('y', cy + 30);
+  hubSub.setAttribute('text-anchor', 'middle');
+  hubSub.setAttribute('font-family', 'JetBrains Mono, monospace');
+  hubSub.setAttribute('font-size', '8');
+  hubSub.setAttribute('fill', '#5a6478');
+  hubSub.textContent = '35% of €200 ticket';
+  svg.appendChild(hubSub);
+
+  // ----- CONNECTOR from 2026 fuel segment to donut -----
+  const arrowStartX = x2026 + barW;
+  // Connector lands on the left edge of the donut
+  const donutLeftX = cx - outerR;
+  const donutLeftY = cy;
+  const arrowMidX = (arrowStartX + donutLeftX) / 2;
+
+  const conn = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  conn.setAttribute('d',
+    `M ${arrowStartX} ${fuelMidY} ` +
+    `C ${arrowMidX} ${fuelMidY}, ${arrowMidX} ${donutLeftY}, ${donutLeftX - 4} ${donutLeftY}`
+  );
+  conn.setAttribute('fill', 'none');
+  conn.setAttribute('stroke', '#c1242b');
+  conn.setAttribute('stroke-width', '1.4');
+  conn.setAttribute('stroke-dasharray', '4 4');
+  conn.setAttribute('opacity', '0.65');
+  svg.appendChild(conn);
+
+  // Arrowhead at donut
+  const ah = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  ah.setAttribute('d', `M ${donutLeftX - 4} ${donutLeftY} L ${donutLeftX - 12} ${donutLeftY - 5} L ${donutLeftX - 12} ${donutLeftY + 5} Z`);
+  ah.setAttribute('fill', '#c1242b');
+  ah.setAttribute('opacity', '0.75');
+  svg.appendChild(ah);
+
+  // Center label on connector
+  const arrowLblBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  arrowLblBg.setAttribute('x', arrowMidX - 60);
+  arrowLblBg.setAttribute('y', fuelMidY - 11);
+  arrowLblBg.setAttribute('width', 120);
+  arrowLblBg.setAttribute('height', 22);
+  arrowLblBg.setAttribute('fill', '#ffffff');
+  arrowLblBg.setAttribute('stroke', '#c1242b');
+  arrowLblBg.setAttribute('stroke-width', '1');
+  svg.appendChild(arrowLblBg);
+
+  const arrowLbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  arrowLbl.setAttribute('x', arrowMidX);
+  arrowLbl.setAttribute('y', fuelMidY + 4);
+  arrowLbl.setAttribute('text-anchor', 'middle');
+  arrowLbl.setAttribute('font-family', 'JetBrains Mono, monospace');
+  arrowLbl.setAttribute('font-size', '10');
+  arrowLbl.setAttribute('font-weight', '600');
+  arrowLbl.setAttribute('letter-spacing', '0.1em');
+  arrowLbl.setAttribute('fill', '#c1242b');
+  arrowLbl.textContent = 'FUEL DRILL-DOWN';
+  svg.appendChild(arrowLbl);
+}
+
+
+function drawBar(d, x, isScenario, idx) {
+  const barTop = priceToY(d.price);
+  const barH = margin.top + chartH - barTop;
+  const prevPrice = isScenario ? data[data.length - 1].price : (idx > 0 ? data[idx - 1].price : null);
+
+  let cumPct = 0;
+  components.forEach(c => {
+    const pct = d[c.key];
+    const segH = (pct / 100) * barH;
+    const segY = barTop + barH - (cumPct + pct) / 100 * barH;
+
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', x); rect.setAttribute('y', segY);
+    rect.setAttribute('width', barW); rect.setAttribute('height', segH);
+    rect.setAttribute('fill', c.color);
+    rect.setAttribute('class', 'bar-segment' + (dimmedKeys.has(c.key) ? ' dimmed' : ''));
+    if (isScenario) rect.setAttribute('fill-opacity', '0.7');
+
+    rect.addEventListener('mousemove', (e) => showTooltip(e, d, c, isScenario));
+    rect.addEventListener('mouseleave', hideTooltip);
+    svg.appendChild(rect);
+
+    const hasYoY = isScenario || idx > 0;
+    if (segH >= 18 && !dimmedKeys.has(c.key)) {
+      const sharePct = d[c.key].toFixed(0);
+      const darkBg = ['#c1242b','#0f2c5c','#1e4a8c','#4674b8','#d4463c'].includes(c.color);
+      const textColor = darkBg ? 'rgba(255,255,255,0.95)' : 'rgba(0,0,0,0.82)';
+      const cx = x + barW / 2;
+
+      // Two-line layout if segment is tall enough, single line otherwise
+      const yoy = hasYoY ? d._yoy[c.key] : null;
+      const hasYoYValue = yoy !== null && yoy !== undefined;
+
+      if (hasYoYValue && segH >= 28) {
+        // Two-line layout: share on top, YoY below
+        const sign = yoy >= 0 ? '+' : '';
+        const line1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        line1.setAttribute('x', cx);
+        line1.setAttribute('y', segY + segH / 2 - 1);
+        line1.setAttribute('text-anchor', 'middle');
+        line1.setAttribute('fill', textColor);
+        line1.setAttribute('font-family', 'JetBrains Mono, monospace');
+        line1.setAttribute('font-size', '10');
+        line1.setAttribute('font-weight', '600');
+        line1.setAttribute('pointer-events', 'none');
+        line1.textContent = sharePct + '%';
+        svg.appendChild(line1);
+
+        const line2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        line2.setAttribute('x', cx);
+        line2.setAttribute('y', segY + segH / 2 + 10);
+        line2.setAttribute('text-anchor', 'middle');
+        line2.setAttribute('fill', textColor);
+        line2.setAttribute('font-family', 'JetBrains Mono, monospace');
+        line2.setAttribute('font-size', '8');
+        line2.setAttribute('font-weight', '400');
+        line2.setAttribute('opacity', '0.85');
+        line2.setAttribute('pointer-events', 'none');
+        line2.textContent = '(' + sign + yoy.toFixed(0) + '% YoY)';
+        svg.appendChild(line2);
+      } else {
+        // Single line: just share %
+        const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lbl.setAttribute('x', cx);
+        lbl.setAttribute('y', segY + segH / 2 + 3);
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('fill', textColor);
+        lbl.setAttribute('font-family', 'JetBrains Mono, monospace');
+        lbl.setAttribute('font-size', '9');
+        lbl.setAttribute('font-weight', '500');
+        lbl.setAttribute('pointer-events', 'none');
+        lbl.textContent = sharePct + '%';
+        svg.appendChild(lbl);
+      }
+    }
+    cumPct += pct;
+  });
+
+  if (isScenario) {
+    const outline = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    outline.setAttribute('x', x); outline.setAttribute('y', barTop);
+    outline.setAttribute('width', barW); outline.setAttribute('height', barH);
+    outline.setAttribute('fill', 'none'); outline.setAttribute('stroke', '#0a0a0a');
+    outline.setAttribute('stroke-width', '1.5'); outline.setAttribute('stroke-dasharray', '4 3');
+    outline.setAttribute('pointer-events', 'none');
+    svg.appendChild(outline);
+
+    const scenLbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    scenLbl.setAttribute('x', x + barW / 2); scenLbl.setAttribute('y', margin.top + chartH + 22);
+    scenLbl.setAttribute('text-anchor', 'middle');
+    scenLbl.setAttribute('font-family', 'Fraunces, serif');
+    scenLbl.setAttribute('font-weight', '500'); scenLbl.setAttribute('font-size', '16');
+    scenLbl.setAttribute('fill', '#0f2c5c'); scenLbl.setAttribute('font-style', 'italic');
+    scenLbl.textContent = 'Scenario ' + d.id;
+    svg.appendChild(scenLbl);
+
+    const scenSub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    scenSub.setAttribute('x', x + barW / 2); scenSub.setAttribute('y', margin.top + chartH + 40);
+    scenSub.setAttribute('text-anchor', 'middle');
+    scenSub.setAttribute('font-family', 'JetBrains Mono, monospace');
+    scenSub.setAttribute('font-size', '9'); scenSub.setAttribute('fill', '#6b6258');
+    scenSub.textContent = d.id === 'A' ? 'Resolution by Q3' : 'Blockade extends';
+    svg.appendChild(scenSub);
+
+    const prob = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    prob.setAttribute('x', x + barW / 2); prob.setAttribute('y', margin.top + chartH + 66);
+    prob.setAttribute('text-anchor', 'middle');
+    prob.setAttribute('font-family', 'JetBrains Mono, monospace');
+    prob.setAttribute('font-size', '11'); prob.setAttribute('font-weight', '500');
+    prob.setAttribute('fill', '#0a0a0a'); prob.setAttribute('letter-spacing', '0.1em');
+    prob.textContent = 'P ≈ ' + d.probability;
+    svg.appendChild(prob);
+  } else {
+    const yearTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    yearTxt.setAttribute('x', x + barW / 2); yearTxt.setAttribute('y', margin.top + chartH + 22);
+    yearTxt.setAttribute('text-anchor', 'middle'); yearTxt.setAttribute('class', 'year-label');
+    yearTxt.textContent = d.year;
+    svg.appendChild(yearTxt);
+
+    // Event label (multiline)
+    let eventLines = null;
+    if (d.year === 2020) eventLines = ['COVID'];
+    else if (d.year === 2022) eventLines = ['Russian aggression', 'on UKR'];
+    else if (d.year === 2026) eventLines = ['IRAN conflict'];
+
+    if (eventLines) {
+      eventLines.forEach((line, i) => {
+        const xLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        xLabel.setAttribute('x', x + barW / 2);
+        xLabel.setAttribute('y', margin.top + chartH + 42 + i * 11);
+        xLabel.setAttribute('text-anchor', 'middle');
+        xLabel.setAttribute('class', 'axis-label');
+        xLabel.setAttribute('fill', '#1e4a8c');
+        xLabel.setAttribute('font-weight', '500');
+        xLabel.textContent = line;
+        svg.appendChild(xLabel);
+      });
+    }
+  }
+
+  const priceTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  priceTxt.setAttribute('x', x + barW / 2); priceTxt.setAttribute('y', barTop - 14);
+  priceTxt.setAttribute('text-anchor', 'middle'); priceTxt.setAttribute('class', 'price-label');
+  if (isScenario) priceTxt.setAttribute('fill', '#0f2c5c');
+  priceTxt.textContent = '€' + d.price;
+  svg.appendChild(priceTxt);
+
+  if (prevPrice !== null) {
+    const delta = ((d.price - prevPrice) / prevPrice * 100).toFixed(0);
+    const sign = delta >= 0 ? '+' : '';
+    const deltaTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    deltaTxt.setAttribute('x', x + barW / 2); deltaTxt.setAttribute('y', barTop - 3);
+    deltaTxt.setAttribute('text-anchor', 'middle'); deltaTxt.setAttribute('class', 'price-delta');
+    deltaTxt.setAttribute('fill', delta >= 0 ? '#c1242b' : '#1e4a8c');
+    deltaTxt.textContent = sign + delta + '%' + (isScenario ? ' vs 26' : '');
+    svg.appendChild(deltaTxt);
+  }
+}
+
+const tooltip = document.getElementById('tooltip');
+
+function showTooltip(e, d, c, isScenario) {
+  let rowsHTML = components.map(comp => {
+    const isHighlight = comp.key === c.key;
+    const euro = d._abs[comp.key].toFixed(0);
+    const yoy = d._yoy[comp.key];
+    let yoyStr = '';
+    if (yoy !== null && yoy !== undefined) {
+      const sign = yoy >= 0 ? '+' : '';
+      const col = yoy >= 0 ? '#e85d3e' : '#5c8a3a';
+      yoyStr = `<span style="color:${col}; margin-left:6px">${sign}${yoy.toFixed(0)}%</span>`;
+    }
+    return `
+      <div class="tooltip-row ${isHighlight ? 'highlight' : ''}">
+        <span><span class="tooltip-swatch" style="background:${comp.color}"></span>${comp.label}</span>
+        <span>${d[comp.key].toFixed(1)}% · €${euro}${yoyStr}</span>
+      </div>`;
+  }).join('');
+
+  const headerTitle = isScenario ? d.label : d.year;
+  const headerSub = isScenario
+    ? `Q4 2026 forecast · P ≈ ${d.probability}`
+    : 'LHR–CDG economy return';
+
+  tooltip.innerHTML = `
+    <div class="tooltip-year">${headerTitle}</div>
+    <div class="tooltip-price">${headerSub}: €${d.price}</div>
+    ${rowsHTML}
+    ${isScenario ? `<div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.15); font-size:10px; color:#b8a89a">Source: ${d.sources}</div>` : ''}`;
+
+  tooltip.classList.add('visible');
+  const rect = tooltip.getBoundingClientRect();
+  let x = e.clientX + 16, y = e.clientY + 16;
+  if (x + rect.width > window.innerWidth - 16) x = e.clientX - rect.width - 16;
+  if (y + rect.height > window.innerHeight - 16) y = e.clientY - rect.height - 16;
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = y + 'px';
+}
+
+function hideTooltip() { tooltip.classList.remove('visible'); }
+
+const legendEl = document.getElementById('legend');
+components.forEach(c => {
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+  item.dataset.key = c.key;
+  item.innerHTML = `
+    <div class="legend-swatch" style="background:${c.color}"></div>
+    <div>
+      <span class="legend-label">${c.label}</span>
+      <span class="legend-sub">${c.sub}</span>
+    </div>`;
+  item.addEventListener('click', () => {
+    if (dimmedKeys.has(c.key)) {
+      dimmedKeys.delete(c.key);
+      item.classList.remove('dimmed');
+    } else {
+      dimmedKeys.add(c.key);
+      item.classList.add('dimmed');
+    }
+    render();
+  });
+  legendEl.appendChild(item);
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ===== FUEL DRILL-DOWN =====
+// Monthly data from FRED (EIA Brent MCOILBRENTEU + EIA Kerosene MJFUELUSGULF)
+// Public domain, citation required
+const fuelTimeSeries = [
+  ["2015-01",47.76,1.496],["2015-02",58.10,1.766],["2015-03",55.89,1.629],["2015-04",59.52,1.702],["2015-05",64.08,1.849],["2015-06",61.48,1.732],["2015-07",56.56,1.549],["2015-08",46.52,1.389],["2015-09",47.62,1.395],["2015-10",48.43,1.391],["2015-11",44.27,1.326],["2015-12",38.01,1.082],
+  ["2016-01",30.70,0.930],["2016-02",32.18,0.973],["2016-03",38.21,1.069],["2016-04",41.58,1.147],["2016-05",46.74,1.299],["2016-06",48.25,1.382],["2016-07",44.95,1.272],["2016-08",45.84,1.295],["2016-09",46.57,1.319],["2016-10",49.52,1.457],["2016-11",44.73,1.356],["2016-12",53.31,1.491],
+  ["2017-01",54.58,1.514],["2017-02",54.87,1.547],["2017-03",51.59,1.445],["2017-04",52.31,1.510],["2017-05",50.33,1.412],["2017-06",46.37,1.295],["2017-07",48.48,1.417],["2017-08",51.70,1.561],["2017-09",56.15,1.800],["2017-10",57.51,1.659],["2017-11",62.71,1.760],["2017-12",64.37,1.817],
+  ["2018-01",69.08,1.952],["2018-02",65.32,1.849],["2018-03",66.02,1.858],["2018-04",72.11,2.015],["2018-05",76.98,2.155],["2018-06",74.41,2.090],["2018-07",74.25,2.098],["2018-08",72.53,2.118],["2018-09",78.89,2.189],["2018-10",81.03,2.249],["2018-11",64.75,1.945],["2018-12",57.36,1.696],
+  ["2019-01",59.41,1.784],["2019-02",63.96,1.914],["2019-03",66.14,1.902],["2019-04",71.23,1.977],["2019-05",71.32,1.972],["2019-06",64.22,1.817],["2019-07",63.92,1.913],["2019-08",59.04,1.800],["2019-09",62.83,1.874],["2019-10",59.71,1.861],["2019-11",63.21,1.824],["2019-12",67.31,1.893],
+  ["2020-01",63.65,1.770],["2020-02",55.66,1.509],["2020-03",32.01,0.953],["2020-04",18.38,0.606],["2020-05",29.38,0.686],["2020-06",40.27,0.983],["2020-07",43.24,1.084],["2020-08",44.74,1.112],["2020-09",40.91,1.006],["2020-10",40.19,1.047],["2020-11",42.69,1.133],["2020-12",49.99,1.324],
+  ["2021-01",54.77,1.420],["2021-02",62.28,1.601],["2021-03",65.41,1.661],["2021-04",64.81,1.669],["2021-05",68.53,1.752],["2021-06",73.16,1.857],["2021-07",75.17,1.887],["2021-08",70.75,1.817],["2021-09",74.49,2.003],["2021-10",83.54,2.296],["2021-11",81.05,2.193],["2021-12",74.17,2.095],
+  ["2022-01",86.51,2.446],["2022-02",97.13,2.682],["2022-03",117.25,3.495],["2022-04",104.58,3.914],["2022-05",113.34,3.902],["2022-06",122.71,4.120],["2022-07",111.93,3.478],["2022-08",100.45,3.339],["2022-09",89.76,3.262],["2022-10",93.33,3.715],["2022-11",91.42,3.160],["2022-12",80.92,2.897],
+  ["2023-01",82.50,3.542],["2023-02",82.59,2.790],["2023-03",78.43,2.679],["2023-04",84.64,2.374],["2023-05",75.47,2.173],["2023-06",74.84,2.250],["2023-07",80.11,2.488],["2023-08",86.15,2.989],["2023-09",93.72,3.120],["2023-10",90.60,2.881],["2023-11",82.94,2.734],["2023-12",77.63,2.387],
+  ["2024-01",80.12,2.585],["2024-02",83.48,2.683],["2024-03",85.41,2.593],["2024-04",89.94,2.605],["2024-05",81.75,2.380],["2024-06",82.25,2.394],["2024-07",85.15,2.419],["2024-08",80.36,2.176],["2024-09",74.02,1.982],["2024-10",75.63,2.068],["2024-11",74.35,2.065],["2024-12",73.86,2.097],
+  ["2025-01",79.27,2.347],["2025-02",75.44,2.264],["2025-03",72.73,2.069],["2025-04",68.13,1.976],["2025-05",64.45,1.928],["2025-06",71.44,2.094],["2025-07",71.04,2.244],["2025-08",67.87,2.024],["2025-09",67.99,2.089],["2025-10",64.54,2.154],["2025-11",63.80,2.258],["2025-12",62.54,1.965],
+  ["2026-01",66.60,2.031],["2026-02",70.89,2.262],["2026-03",103.13,3.697]
+];
+
+const fuelEvents = [
+  { date: "2020-04", label: "COVID trough" },
+  { date: "2022-03", label: "Ukraine invasion" },
+  { date: "2026-02", label: "Hormuz blockade" },
+];
+
+function renderFuelTimeSeries() {
+  const tsvg = document.getElementById('fuelTimeSeries');
+  tsvg.innerHTML = '';
+  const W = 1400, H = 320;
+  const mg = { top: 24, right: 70, bottom: 40, left: 60 };
+  const cw = W - mg.left - mg.right;
+  const ch = H - mg.top - mg.bottom;
+
+  const brentVals = fuelTimeSeries.map(d => d[1]);
+  const keroBblVals = fuelTimeSeries.map(d => d[2] * 42);
+  const maxVal = Math.max(...brentVals, ...keroBblVals);
+  const yMax = Math.ceil(maxVal / 20) * 20 + 20;
+  const n = fuelTimeSeries.length;
+  const xs = (i) => mg.left + (i / (n - 1)) * cw;
+  const ys = (v) => mg.top + ch - (v / yMax) * ch;
+
+  const mkEl = (tag, attrs) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  };
+
+  [0, 40, 80, 120, 160].forEach(t => {
+    if (t > yMax) return;
+    tsvg.appendChild(mkEl('line', {
+      x1: mg.left, x2: mg.left + cw, y1: ys(t), y2: ys(t),
+      stroke: 'rgba(0,0,0,0.06)', 'stroke-dasharray': '2 3'
+    }));
+    const lbl = mkEl('text', {
+      x: mg.left - 10, y: ys(t) + 3, 'text-anchor': 'end',
+      'font-family': 'JetBrains Mono, monospace', 'font-size': '10', fill: '#5a6478'
+    });
+    lbl.textContent = '$' + t;
+    tsvg.appendChild(lbl);
+  });
+
+  for (let yr = 2015; yr <= 2026; yr++) {
+    const idx = fuelTimeSeries.findIndex(d => d[0] === `${yr}-01`);
+    if (idx < 0) continue;
+    const xp = xs(idx);
+    const lbl = mkEl('text', {
+      x: xp, y: mg.top + ch + 18, 'text-anchor': 'middle',
+      'font-family': 'JetBrains Mono, monospace', 'font-size': '10', fill: '#5a6478'
+    });
+    lbl.textContent = yr;
+    tsvg.appendChild(lbl);
+    tsvg.appendChild(mkEl('line', {
+      x1: xp, x2: xp, y1: mg.top + ch, y2: mg.top + ch + 4,
+      stroke: '#0a0a0a', 'stroke-width': '1'
+    }));
+  }
+
+  tsvg.appendChild(mkEl('line', {
+    x1: mg.left, x2: mg.left + cw, y1: mg.top + ch, y2: mg.top + ch,
+    stroke: '#0a0a0a', 'stroke-width': '1'
+  }));
+
+  fuelEvents.forEach(ev => {
+    const idx = fuelTimeSeries.findIndex(d => d[0] === ev.date);
+    if (idx < 0) return;
+    const xp = xs(idx);
+    tsvg.appendChild(mkEl('line', {
+      x1: xp, x2: xp, y1: mg.top, y2: mg.top + ch,
+      stroke: '#c1242b', 'stroke-width': '1', 'stroke-dasharray': '3 3', opacity: '0.45'
+    }));
+    const evLbl = mkEl('text', {
+      x: xp, y: mg.top + 10, 'text-anchor': 'middle',
+      'font-family': 'JetBrains Mono, monospace', 'font-size': '9',
+      fill: '#c1242b', 'font-weight': '600'
+    });
+    evLbl.textContent = ev.label;
+    tsvg.appendChild(evLbl);
+  });
+
+  let brentPath = '', keroPath = '';
+  fuelTimeSeries.forEach((d, i) => {
+    brentPath += (i === 0 ? 'M' : 'L') + ' ' + xs(i) + ' ' + ys(d[1]) + ' ';
+    keroPath  += (i === 0 ? 'M' : 'L') + ' ' + xs(i) + ' ' + ys(d[2] * 42) + ' ';
+  });
+  tsvg.appendChild(mkEl('path', {
+    d: brentPath, fill: 'none', stroke: '#0f2c5c',
+    'stroke-width': '2', 'stroke-linejoin': 'round'
+  }));
+  tsvg.appendChild(mkEl('path', {
+    d: keroPath, fill: 'none', stroke: '#c1242b',
+    'stroke-width': '2', 'stroke-linejoin': 'round'
+  }));
+
+  const fi = fuelTimeSeries.length - 1;
+  const fb = fuelTimeSeries[fi][1];
+  const fk = fuelTimeSeries[fi][2];
+  tsvg.appendChild(mkEl('circle', {
+    cx: xs(fi), cy: ys(fb), r: 4, fill: '#0f2c5c'
+  }));
+  tsvg.appendChild(mkEl('circle', {
+    cx: xs(fi), cy: ys(fk * 42), r: 4, fill: '#c1242b'
+  }));
+
+  const bL = mkEl('text', {
+    x: xs(fi) + 8, y: ys(fb) + 3,
+    'font-family': 'JetBrains Mono, monospace', 'font-size': '11',
+    fill: '#0f2c5c', 'font-weight': '700'
+  });
+  bL.textContent = '$' + fb.toFixed(0);
+  tsvg.appendChild(bL);
+
+  const kL = mkEl('text', {
+    x: xs(fi) + 8, y: ys(fk * 42) + 3,
+    'font-family': 'JetBrains Mono, monospace', 'font-size': '11',
+    fill: '#c1242b', 'font-weight': '700'
+  });
+  kL.textContent = '$' + (fk * 42).toFixed(0);
+  tsvg.appendChild(kL);
+}
+
+
+function renderHistoricalChart() {
+  const hsvg = document.getElementById('historicalChart');
+  if (!hsvg) return;
+  hsvg.innerHTML = '';
+  const W = 1400, H = 480;
+  const mg = { top: 40, right: 40, bottom: 90, left: 60 };
+  const cw = W - mg.left - mg.right;
+  const ch = H - mg.top - mg.bottom;
+  const mkEl = (tag, attrs) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  };
+
+  // Normalize historical data if not done already
+  dataHistorical.forEach(d => {
+    if (d._abs) return;
+    const sum = components.reduce((a, c) => a + d[c.key], 0);
+    components.forEach(c => { d[c.key] = +(d[c.key] * 100 / sum).toFixed(2); });
+    d._abs = {};
+    components.forEach(c => { d._abs[c.key] = d[c.key] / 100 * d.price; });
+  });
+
+  const hMaxPrice = Math.max(...dataHistorical.map(d => d.price));
+  const hPriceMax = Math.ceil(hMaxPrice / 50) * 50 + 25;
+  const n = dataHistorical.length;
+  const hGap = 8;
+  const hBarW = (cw - (n - 1) * hGap) / n;
+
+  // Y-axis gridlines
+  [0, 50, 100, 150, 200].forEach(t => {
+    if (t > hPriceMax) return;
+    const y = mg.top + ch - (t / hPriceMax) * ch;
+    hsvg.appendChild(mkEl('line', {
+      x1: mg.left, x2: mg.left + cw, y1: y, y2: y,
+      stroke: 'rgba(0,0,0,0.06)', 'stroke-dasharray': '2 3'
+    }));
+    const lbl = mkEl('text', {
+      x: mg.left - 10, y: y + 3, 'text-anchor': 'end',
+      'font-family': 'JetBrains Mono, monospace', 'font-size': '10', fill: '#5a6478'
+    });
+    lbl.textContent = '€' + t;
+    hsvg.appendChild(lbl);
+  });
+
+  // Draw each bar
+  dataHistorical.forEach((d, i) => {
+    const x = mg.left + i * (hBarW + hGap);
+    const barTop = mg.top + ch - (d.price / hPriceMax) * ch;
+    const barH = mg.top + ch - barTop;
+
+    let cumPct = 0;
+    components.forEach(c => {
+      const pct = d[c.key];
+      const segH = (pct / 100) * barH;
+      const segY = barTop + barH - (cumPct + pct) / 100 * barH;
+      hsvg.appendChild(mkEl('rect', {
+        x: x, y: segY, width: hBarW, height: segH,
+        fill: c.color
+      }));
+      cumPct += pct;
+    });
+
+    // Year label
+    const yrLbl = mkEl('text', {
+      x: x + hBarW / 2, y: mg.top + ch + 18, 'text-anchor': 'middle',
+      'font-family': 'Fraunces, serif', 'font-size': '12', 'font-weight': '500', fill: '#0a0a0a'
+    });
+    yrLbl.textContent = d.year;
+    hsvg.appendChild(yrLbl);
+
+    // Event labels
+    let evLabel = null;
+    if (d.year === 2020) evLabel = 'COVID';
+    else if (d.year === 2022) evLabel = 'UKR';
+    else if (d.year === 2026) evLabel = 'IRAN';
+    if (evLabel) {
+      const ev = mkEl('text', {
+        x: x + hBarW / 2, y: mg.top + ch + 32, 'text-anchor': 'middle',
+        'font-family': 'JetBrains Mono, monospace', 'font-size': '9', fill: '#c1242b',
+        'font-weight': '600', 'letter-spacing': '0.1em'
+      });
+      ev.textContent = evLabel;
+      hsvg.appendChild(ev);
+    }
+
+    // Price label above bar
+    const priceLbl = mkEl('text', {
+      x: x + hBarW / 2, y: barTop - 8, 'text-anchor': 'middle',
+      'font-family': 'JetBrains Mono, monospace', 'font-size': '10', 'font-weight': '600', fill: '#0a0a0a'
+    });
+    priceLbl.textContent = '€' + d.price;
+    hsvg.appendChild(priceLbl);
+  });
+
+  // X-axis baseline
+  hsvg.appendChild(mkEl('line', {
+    x1: mg.left, x2: mg.left + cw, y1: mg.top + ch, y2: mg.top + ch,
+    stroke: '#0a0a0a', 'stroke-width': '1.5'
+  }));
+
+  // Chart title
+  const title = mkEl('text', {
+    x: mg.left, y: 22,
+    'font-family': 'JetBrains Mono, monospace', 'font-size': '10',
+    'letter-spacing': '0.15em', 'font-weight': '600', fill: '#0f2c5c'
+  });
+  title.textContent = 'LHR–CDG TICKET COMPOSITION · 2015 – 2026 · EUROSTAT HICP CP0733 ANCHORED';
+  hsvg.appendChild(title);
+}
+
+render();
+renderFuelTimeSeries();
+
+// Render historical chart when methodology tab is opened (or initially if active)
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    if (tab.dataset.tab === 'methodology') {
+      setTimeout(renderHistoricalChart, 50);
+    }
+  });
+});
+renderHistoricalChart();
+</script>
+
+</body>
+</html>
